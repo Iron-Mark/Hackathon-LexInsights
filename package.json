@@ -3,6 +3,9 @@
   "version": "0.5.2",
   "description": "Philippine legal research and compliance assistant for chat, document review, providerless local RAG, and citation-supported compliance reports.",
   "private": true,
+  "engines": {
+    "node": "26.x"
+  },
   "license": "UNLICENSED",
   "author": {
     "name": "Mark Siazon",
