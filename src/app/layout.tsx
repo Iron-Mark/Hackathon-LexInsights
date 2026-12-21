@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import { Manrope, Outfit } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import "./globals.css";
@@ -176,6 +177,15 @@ export default function RootLayout({
           )}
         </AuthSetupProvider>
         <Analytics />
+        {process.env.VERCEL_ENV === "production" && (
+          <Script
+            defer
+            src="https://analytics.marksiazon.dev/script.js"
+            data-website-id="4602547e-fa59-47b0-b4ad-96a6ce103896"
+            data-domains="lexinsights.tech,www.lexinsights.tech"
+            strategy="afterInteractive"
+          />
+        )}
       </body>
     </html>
   );
