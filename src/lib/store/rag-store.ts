@@ -336,7 +336,7 @@ export const useRAGStore = create<RAGStore>()(
             }
           },
           () => {
-            console.error('WebSocket error, attempting reconnect in 5 seconds...')
+            console.warn('WebSocket error, attempting reconnect in 5 seconds...')
             set({ 
               error: 'WebSocket connection lost. Reconnecting...',
               wsConnected: false,
