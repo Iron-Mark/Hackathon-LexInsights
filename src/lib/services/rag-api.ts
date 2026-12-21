@@ -512,7 +512,7 @@ export class RAGWebSocket {
       }
 
       this.ws.onerror = (error) => {
-        console.error('RAG WebSocket error:', error)
+        console.warn('RAG WebSocket error:', error)
         this.onError?.(error)
       }
 
