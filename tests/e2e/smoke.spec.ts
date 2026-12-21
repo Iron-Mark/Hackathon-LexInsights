@@ -738,7 +738,7 @@ test.describe('LexInsights smoke checks', () => {
           error: {
             type: 'upstream_timeout',
             endpoint: '/api/research/rag-summary',
-            upstreamOrigin: 'https://devkada.resqlink.org',
+            upstreamOrigin: 'https://rag.example.test',
             timeoutMs: 20000,
           },
         }),

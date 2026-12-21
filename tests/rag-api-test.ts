@@ -161,7 +161,7 @@ async function testErrorHandling() {
 async function runAllTests() {
   logSection('RAG API Test Suite - LexInsights')
 
-  log(`API Base URL: ${process.env.NEXT_PUBLIC_RAG_API_URL || 'https://devkada.resqlink.org'}`, 'blue')
+  log(`API Base URL: ${process.env.NEXT_PUBLIC_RAG_API_URL || '(local-providerless / unconfigured)'}`, 'blue')
   log('Endpoint: POST /api/research/rag-summary', 'blue')
   log('Providerless fallback: enabled through maintained service layer\n', 'blue')
 

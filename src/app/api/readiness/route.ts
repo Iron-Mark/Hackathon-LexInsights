@@ -6,8 +6,6 @@ import { resolveReadinessOrigin } from '@/lib/server/readiness-targets'
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 
-const DEFAULT_RAG_API_URL = 'https://devkada.resqlink.org'
-const DEFAULT_RAG_WS_URL = 'wss://devkada.resqlink.org'
 const DEFAULT_CHECK_TIMEOUT_MS = 10000
 const MIN_CHECK_TIMEOUT_MS = 500
 const MAX_CHECK_TIMEOUT_MS = 60000
@@ -455,8 +453,8 @@ export async function GET(request: NextRequest) {
   const supabasePublishableKey = getEnvValue('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY')
   const supabaseAnonKey = getEnvValue('NEXT_PUBLIC_SUPABASE_ANON_KEY')
   const supabasePublicKey = supabasePublishableKey || supabaseAnonKey
-  const ragApiUrl = getEnvValue('NEXT_PUBLIC_RAG_API_URL') || DEFAULT_RAG_API_URL
-  const ragWsUrl = getEnvValue('NEXT_PUBLIC_RAG_WS_URL') || DEFAULT_RAG_WS_URL
+  const ragApiUrl = getEnvValue('NEXT_PUBLIC_RAG_API_URL')
+  const ragWsUrl = getEnvValue('NEXT_PUBLIC_RAG_WS_URL')
   const useRagProxy = getEnvValue('NEXT_PUBLIC_USE_RAG_PROXY') ?? 'true'
   const ragProviderMode = getRagProviderMode()
   const remoteRagEnabled = ragProviderMode === 'remote-rag'

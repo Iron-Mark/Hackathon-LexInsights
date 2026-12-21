@@ -13,8 +13,6 @@ import {
   type RAGResponse,
 } from '../services/rag-api'
 
-const DEFAULT_RAG_API_URL = 'https://devkada.resqlink.org'
-
 export type { RAGResponse }
 
 export interface RAGRequest {
@@ -46,8 +44,15 @@ export function createRAGWebSocket(
   userId: string,
   onEvent: (event: RAGStreamEvent) => void,
   onError?: (error: Error) => void
-): WebSocket {
-  const ragApiUrl = process.env.NEXT_PUBLIC_RAG_API_URL || DEFAULT_RAG_API_URL
+): WebSocket | null {
+  const ragApiUrl = process.env.NEXT_PUBLIC_RAG_API_URL?.trim()
+  if (!ragApiUrl) {
+    const error = new Error('RAG API URL is not configured.')
+    console.warn(error.message)
+    onError?.(error)
+    return null
+  }
+
   const wsUrl = ragApiUrl.replace('http://', 'ws://').replace('https://', 'wss://')
   const ws = new WebSocket(`${wsUrl}/api/research/ws/rag-summary`)
 

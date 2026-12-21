@@ -1,4 +1,4 @@
-export const DEFAULT_RAG_API_URL = 'https://devkada.resqlink.org'
+export const DEFAULT_RAG_API_URL = ''
 export const LOCAL_PROVIDER_SERVICE = 'providerless-local-legal-research'
 export const HEALTH_CHECK_ENDPOINTS = new Set([
   '/api/research/health',
@@ -54,9 +54,35 @@ export function getProxyTimeoutMs(searchParams, defaultTimeoutMs, maxTimeoutMs) 
 
 export function getProxyUpstream(searchParams, defaultEndpoint, ragApiUrl = DEFAULT_RAG_API_URL) {
   const endpoint = searchParams.get('endpoint') || defaultEndpoint
+  const trimmedBase = typeof ragApiUrl === 'string' ? ragApiUrl.trim() : ''
+
+  if (!trimmedBase) {
+    try {
+      const sentinelBase = new URL('https://rag-proxy.invalid')
+      const resolved = new URL(endpoint, sentinelBase)
+
+      if (resolved.origin !== sentinelBase.origin) {
+        return {
+          endpoint,
+          error: 'Endpoint must stay on the configured RAG API origin',
+        }
+      }
+
+      return {
+        endpoint,
+        pathname: resolved.pathname,
+        unconfigured: true,
+      }
+    } catch {
+      return {
+        endpoint,
+        error: 'Invalid RAG API URL or endpoint',
+      }
+    }
+  }
 
   try {
-    const baseUrl = new URL(ragApiUrl)
+    const baseUrl = new URL(trimmedBase)
     const upstreamUrl = new URL(endpoint, baseUrl)
 
     if (upstreamUrl.origin !== baseUrl.origin) {
@@ -68,6 +94,7 @@ export function getProxyUpstream(searchParams, defaultEndpoint, ragApiUrl = DEFA
 
     return {
       endpoint,
+      pathname: upstreamUrl.pathname,
       upstreamUrl: upstreamUrl.toString(),
       upstreamOrigin: baseUrl.origin,
     }

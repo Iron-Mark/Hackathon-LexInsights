@@ -56,9 +56,9 @@ if (typeof window !== 'undefined' && process.env.NODE_ENV === 'development') {
   console.log('RAG API Configuration:')
   console.log('- Provider Mode:', RAG_PROVIDER_MODE)
   console.log('- Use Proxy:', USE_RAG_PROXY)
-  console.log('- Base URL:', RAG_API_BASE_URL)
-  console.log('- WS URL:', RAG_WS_URL)
-  console.log('- Backend URL:', process.env.NEXT_PUBLIC_RAG_API_URL || DEFAULT_RAG_API_URL)
+  console.log('- Base URL:', RAG_API_BASE_URL || '(unconfigured)')
+  console.log('- WS URL:', RAG_WS_URL || '(unconfigured)')
+  console.log('- Backend URL:', process.env.NEXT_PUBLIC_RAG_API_URL?.trim() || DEFAULT_RAG_API_URL || '(unconfigured)')
 }
 
 // ============================================================================
@@ -493,6 +493,15 @@ export class RAGWebSocket {
     this.onError = onError || null
     this.onOpen = onOpen || null
     this.onClose = onClose || null
+
+    if (!USE_REMOTE_RAG || !this.wsUrl) {
+      const reason = !USE_REMOTE_RAG
+        ? 'RAG WebSocket disabled in local-providerless mode.'
+        : 'RAG WebSocket URL is not configured.'
+      console.warn(reason)
+      this.onError?.(new Error(reason))
+      return
+    }
 
     try {
       this.ws = new WebSocket(`${this.wsUrl}/api/research/ws/rag-summary`)

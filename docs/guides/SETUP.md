@@ -33,8 +33,8 @@ Optional remote RAG values:
 
 ```text
 NEXT_PUBLIC_RAG_PROVIDER_MODE=remote-rag
-NEXT_PUBLIC_RAG_API_URL=https://devkada.resqlink.org
-NEXT_PUBLIC_RAG_WS_URL=wss://devkada.resqlink.org
+NEXT_PUBLIC_RAG_API_URL=https://your-rag-backend.example.com
+NEXT_PUBLIC_RAG_WS_URL=wss://your-rag-backend.example.com
 NEXT_PUBLIC_USE_RAG_PROXY=true
 ```
 

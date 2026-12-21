@@ -5,8 +5,6 @@ import { existsSync, readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const DEFAULT_RAG_API_URL = 'https://devkada.resqlink.org'
-const DEFAULT_RAG_WS_URL = 'wss://devkada.resqlink.org'
 const DEFAULT_RAG_PROVIDER_MODE = 'local-providerless'
 const DEFAULT_TIMEOUT_MS = 15000
 const SUPABASE_PROJECT_HOST_SUFFIX = '.supabase.co'
@@ -501,8 +499,8 @@ async function run() {
   const supabasePublishableKey = env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim() || null
   const supabaseAnonKey = env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() || null
   const supabasePublicKey = supabasePublishableKey || supabaseAnonKey
-  const ragApiUrl = env.NEXT_PUBLIC_RAG_API_URL?.trim() || DEFAULT_RAG_API_URL
-  const ragWsUrl = env.NEXT_PUBLIC_RAG_WS_URL?.trim() || DEFAULT_RAG_WS_URL
+  const ragApiUrl = env.NEXT_PUBLIC_RAG_API_URL?.trim() || null
+  const ragWsUrl = env.NEXT_PUBLIC_RAG_WS_URL?.trim() || null
   const useRagProxy = env.NEXT_PUBLIC_USE_RAG_PROXY?.trim() || 'true'
   const ragProviderMode = getRagProviderMode(env)
   const remoteRagEnabled = ragProviderMode === 'remote-rag'
