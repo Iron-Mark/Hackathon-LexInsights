@@ -15,10 +15,13 @@ import {
   MAX_POST_TIMEOUT_MS,
   MAX_PROXY_POST_BODY_BYTES,
   MIN_PROXY_TIMEOUT_MS,
+  buildProviderlessHealthResponse,
   getProxyFailure,
   getProxyContentLength,
   getProxyTimeoutMs,
   getProxyUpstream,
+  isRagHealthEndpoint,
+  isRemoteRagProxyEnabled,
   publicUpstreamHttpErrorDetail,
   publicUpstreamPayloadErrorDetail,
   summarizeProxyLogDetail,
@@ -112,6 +115,27 @@ assert.equal(protocolRelativeUpstream.upstreamUrl, undefined)
 
 const invalidBaseUpstream = getProxyUpstream(params('endpoint=/api/research/health'), '/fallback', 'not a url')
 assert.equal(invalidBaseUpstream.error, 'Invalid RAG API URL or endpoint')
+
+assert.equal(isRemoteRagProxyEnabled({}), false)
+assert.equal(isRemoteRagProxyEnabled({ NEXT_PUBLIC_RAG_PROVIDER_MODE: '' }), false)
+assert.equal(isRemoteRagProxyEnabled({ NEXT_PUBLIC_RAG_PROVIDER_MODE: 'local-providerless' }), false)
+assert.equal(isRemoteRagProxyEnabled({ NEXT_PUBLIC_RAG_PROVIDER_MODE: 'remote' }), true)
+assert.equal(isRemoteRagProxyEnabled({ NEXT_PUBLIC_RAG_PROVIDER_MODE: '  REMOTE-RAG  ' }), true)
+
+assert.equal(isRagHealthEndpoint('/api/research/health'), true)
+assert.equal(isRagHealthEndpoint('api/research/health'), true)
+assert.equal(isRagHealthEndpoint('/api/research/health?timeoutMs=1000'), true)
+assert.equal(isRagHealthEndpoint('/api/legislation/draft-checker/health'), true)
+assert.equal(isRagHealthEndpoint('/api/research/rag-summary'), false)
+assert.equal(isRagHealthEndpoint(''), false)
+assert.equal(isRagHealthEndpoint(null), false)
+
+assert.deepEqual(buildProviderlessHealthResponse(), {
+  status: 'healthy',
+  service: 'providerless-local-legal-research',
+  provider_mode: 'local-providerless',
+  degraded: false,
+})
 
 const timeoutError = new DOMException('operation timed out', 'TimeoutError')
 assert.deepEqual(getProxyFailure(timeoutError), {

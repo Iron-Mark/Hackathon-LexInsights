@@ -1,4 +1,9 @@
 export const DEFAULT_RAG_API_URL = 'https://devkada.resqlink.org'
+export const LOCAL_PROVIDER_SERVICE = 'providerless-local-legal-research'
+export const HEALTH_CHECK_ENDPOINTS = new Set([
+  '/api/research/health',
+  '/api/legislation/draft-checker/health',
+])
 export const DEFAULT_GET_TIMEOUT_MS = 20000
 export const DEFAULT_POST_TIMEOUT_MS = 300000
 export const MIN_PROXY_TIMEOUT_MS = 500
@@ -7,6 +12,35 @@ export const MAX_POST_TIMEOUT_MS = 300000
 export const MAX_PROXY_POST_BODY_BYTES = 64 * 1024
 export const MAX_PROXY_QUERY_LENGTH = 4000
 export const MAX_PROXY_USER_ID_LENGTH = 128
+
+export function isRemoteRagProxyEnabled(env = process.env) {
+  const value = env?.NEXT_PUBLIC_RAG_PROVIDER_MODE?.trim().toLowerCase()
+  return value === 'remote' || value === 'remote-rag'
+}
+
+export function isRagHealthEndpoint(endpoint) {
+  if (typeof endpoint !== 'string') {
+    return false
+  }
+
+  const trimmed = endpoint.trim()
+  if (!trimmed) {
+    return false
+  }
+
+  const withoutQuery = trimmed.split('?')[0].split('#')[0]
+  const normalized = withoutQuery.startsWith('/') ? withoutQuery : `/${withoutQuery}`
+  return HEALTH_CHECK_ENDPOINTS.has(normalized)
+}
+
+export function buildProviderlessHealthResponse() {
+  return {
+    status: 'healthy',
+    service: LOCAL_PROVIDER_SERVICE,
+    provider_mode: 'local-providerless',
+    degraded: false,
+  }
+}
 
 export function getProxyTimeoutMs(searchParams, defaultTimeoutMs, maxTimeoutMs) {
   const requestedTimeout = Number(searchParams.get('timeoutMs'))
