@@ -74,7 +74,7 @@ function assertNoSecretMarkers(value) {
   assert.equal(text.includes('sb_secret_'), false, 'Proxy helper leaked Supabase secret key markers')
 }
 
-const baseUrl = 'https://devkada.resqlink.org'
+const baseUrl = 'https://rag.example.test'
 
 assert.equal(getProxyTimeoutMs(params(''), DEFAULT_GET_TIMEOUT_MS, MAX_GET_TIMEOUT_MS), DEFAULT_GET_TIMEOUT_MS)
 assert.equal(getProxyTimeoutMs(params('timeoutMs=-1'), DEFAULT_GET_TIMEOUT_MS, MAX_GET_TIMEOUT_MS), DEFAULT_GET_TIMEOUT_MS)
@@ -84,18 +84,18 @@ assert.equal(getProxyTimeoutMs(params('timeoutMs=120000'), DEFAULT_POST_TIMEOUT_
 
 const defaultUpstream = getProxyUpstream(params(''), '/api/research/health', baseUrl)
 assert.equal(defaultUpstream.endpoint, '/api/research/health')
-assert.equal(defaultUpstream.upstreamUrl, 'https://devkada.resqlink.org/api/research/health')
+assert.equal(defaultUpstream.upstreamUrl, 'https://rag.example.test/api/research/health')
 assert.equal(defaultUpstream.upstreamOrigin, baseUrl)
 
 const relativeUpstream = getProxyUpstream(params('endpoint=api/research/health'), '/fallback', baseUrl)
-assert.equal(relativeUpstream.upstreamUrl, 'https://devkada.resqlink.org/api/research/health')
+assert.equal(relativeUpstream.upstreamUrl, 'https://rag.example.test/api/research/health')
 
 const sameOriginUpstream = getProxyUpstream(
-  params('endpoint=https://devkada.resqlink.org/api/research/health'),
+  params('endpoint=https://rag.example.test/api/research/health'),
   '/fallback',
   baseUrl
 )
-assert.equal(sameOriginUpstream.upstreamUrl, 'https://devkada.resqlink.org/api/research/health')
+assert.equal(sameOriginUpstream.upstreamUrl, 'https://rag.example.test/api/research/health')
 
 const crossOriginUpstream = getProxyUpstream(
   params('endpoint=https://example.com/api/research/health'),
@@ -115,6 +115,25 @@ assert.equal(protocolRelativeUpstream.upstreamUrl, undefined)
 
 const invalidBaseUpstream = getProxyUpstream(params('endpoint=/api/research/health'), '/fallback', 'not a url')
 assert.equal(invalidBaseUpstream.error, 'Invalid RAG API URL or endpoint')
+
+const unconfiguredRelativeUpstream = getProxyUpstream(params('endpoint=/api/research/health'), '/fallback', '')
+assert.equal(unconfiguredRelativeUpstream.unconfigured, true)
+assert.equal(unconfiguredRelativeUpstream.pathname, '/api/research/health')
+assert.equal(unconfiguredRelativeUpstream.upstreamUrl, undefined)
+assert.equal(unconfiguredRelativeUpstream.error, undefined)
+
+const unconfiguredCrossOrigin = getProxyUpstream(params('endpoint=https://evil.example/x'), '/fallback', '')
+assert.equal(unconfiguredCrossOrigin.error, 'Endpoint must stay on the configured RAG API origin')
+assert.equal(unconfiguredCrossOrigin.upstreamUrl, undefined)
+
+const unconfiguredProtocolRelative = getProxyUpstream(params('endpoint=//evil.example/x'), '/fallback', '')
+assert.equal(unconfiguredProtocolRelative.error, 'Endpoint must stay on the configured RAG API origin')
+assert.equal(unconfiguredProtocolRelative.upstreamUrl, undefined)
+
+const remoteUnconfigured = getProxyUpstream(params(''), '/api/research/health', '')
+assert.equal(isRemoteRagProxyEnabled({ NEXT_PUBLIC_RAG_PROVIDER_MODE: 'remote-rag' }), true)
+assert.equal(remoteUnconfigured.unconfigured, true)
+assert.equal(remoteUnconfigured.upstreamUrl, undefined)
 
 assert.equal(isRemoteRagProxyEnabled({}), false)
 assert.equal(isRemoteRagProxyEnabled({ NEXT_PUBLIC_RAG_PROVIDER_MODE: '' }), false)

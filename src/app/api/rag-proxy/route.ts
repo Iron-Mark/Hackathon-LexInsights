@@ -29,7 +29,7 @@ import {
   validateProxyPostBody,
 } from '../../../lib/services/rag-proxy-helpers.mjs'
 
-const RAG_API_URL = process.env.NEXT_PUBLIC_RAG_API_URL || DEFAULT_RAG_API_URL
+const RAG_API_URL = process.env.NEXT_PUBLIC_RAG_API_URL?.trim() || DEFAULT_RAG_API_URL
 const SUPPRESS_EXPECTED_TEST_NOISE = process.env.RAG_PROXY_SUPPRESS_TEST_NOISE === 'true'
 const EXPECTED_NOISE_ENDPOINTS = new Set(['/missing-rag-upstream'])
 
@@ -177,7 +177,7 @@ export async function POST(request: NextRequest) {
     )
   }
 
-  if (!upstream.upstreamUrl) {
+  if (upstream.error) {
     return noStoreJson(
       buildPublicApiErrorBody(context, upstream.error || 'Invalid RAG proxy endpoint.', 'invalid_endpoint', {
         endpointPath: safeEndpointPath(upstream.endpoint),
@@ -189,7 +189,24 @@ export async function POST(request: NextRequest) {
   }
 
   if (!isRemoteRagProxyEnabled()) {
-    return remoteRagDisabledJson(context, throttle, new URL(upstream.upstreamUrl).pathname)
+    return remoteRagDisabledJson(context, throttle, upstream.pathname || safeEndpointPath(upstream.endpoint))
+  }
+
+  if (!upstream.upstreamUrl) {
+    return noStoreJson(
+      buildPublicApiErrorBody(
+        context,
+        'Remote RAG API URL is not configured.',
+        'remote_rag_unconfigured',
+        {
+          endpointPath: safeEndpointPath(upstream.endpoint),
+          providerMode: 'remote-rag',
+        }
+      ),
+      503,
+      context,
+      throttle
+    )
   }
 
   try {
@@ -307,7 +324,7 @@ export async function GET(request: NextRequest) {
   const upstream = getProxyUpstream(request.nextUrl.searchParams, '/api/research/health', RAG_API_URL)
   const timeoutMs = getProxyTimeoutMs(request.nextUrl.searchParams, DEFAULT_GET_TIMEOUT_MS, MAX_GET_TIMEOUT_MS)
 
-  if (!upstream.upstreamUrl) {
+  if (upstream.error) {
     return noStoreJson(
       buildPublicApiErrorBody(context, upstream.error || 'Invalid RAG proxy endpoint.', 'invalid_endpoint', {
         endpointPath: safeEndpointPath(upstream.endpoint),
@@ -319,7 +336,24 @@ export async function GET(request: NextRequest) {
   }
 
   if (!isRemoteRagProxyEnabled()) {
-    return remoteRagDisabledJson(context, throttle, new URL(upstream.upstreamUrl).pathname)
+    return remoteRagDisabledJson(context, throttle, upstream.pathname || safeEndpointPath(upstream.endpoint))
+  }
+
+  if (!upstream.upstreamUrl) {
+    return noStoreJson(
+      buildPublicApiErrorBody(
+        context,
+        'Remote RAG API URL is not configured.',
+        'remote_rag_unconfigured',
+        {
+          endpointPath: safeEndpointPath(upstream.endpoint),
+          providerMode: 'remote-rag',
+        }
+      ),
+      503,
+      context,
+      throttle
+    )
   }
 
   try {
