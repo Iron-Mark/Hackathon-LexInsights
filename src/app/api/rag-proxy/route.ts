@@ -17,10 +17,13 @@ import {
   DEFAULT_RAG_API_URL,
   MAX_GET_TIMEOUT_MS,
   MAX_POST_TIMEOUT_MS,
+  buildProviderlessHealthResponse,
   getProxyFailure,
   validateProxyContentLength,
   getProxyTimeoutMs,
   getProxyUpstream,
+  isRagHealthEndpoint,
+  isRemoteRagProxyEnabled,
   publicUpstreamHttpErrorDetail,
   publicUpstreamPayloadErrorDetail,
   validateProxyPostBody,
@@ -71,6 +74,38 @@ function rateLimitedJson(context: PublicApiRequestContext, throttle: ThrottleRes
   })
 
   return noStoreJson(buildThrottleErrorBody(context, throttle), 429, context, throttle)
+}
+
+function remoteRagDisabledJson(
+  context: PublicApiRequestContext,
+  throttle: ThrottleResult,
+  endpoint: string
+) {
+  const endpointPath = safeEndpointPath(endpoint)
+
+  logPublicApiEvent('info', 'rag_proxy.remote_disabled', context, {
+    endpointPath,
+    providerMode: 'local-providerless',
+  })
+
+  if (context.method === 'GET' && isRagHealthEndpoint(endpoint)) {
+    return noStoreJson(buildProviderlessHealthResponse(), 200, context, throttle)
+  }
+
+  return noStoreJson(
+    buildPublicApiErrorBody(
+      context,
+      'Remote RAG proxy is disabled while local-providerless mode is active.',
+      'remote_rag_disabled',
+      {
+        endpointPath,
+        providerMode: 'local-providerless',
+      }
+    ),
+    503,
+    context,
+    throttle
+  )
 }
 
 function discardUpstreamBody(response: Response) {
@@ -151,6 +186,10 @@ export async function POST(request: NextRequest) {
       context,
       throttle
     )
+  }
+
+  if (!isRemoteRagProxyEnabled()) {
+    return remoteRagDisabledJson(context, throttle, new URL(upstream.upstreamUrl).pathname)
   }
 
   try {
@@ -277,6 +316,10 @@ export async function GET(request: NextRequest) {
       context,
       throttle
     )
+  }
+
+  if (!isRemoteRagProxyEnabled()) {
+    return remoteRagDisabledJson(context, throttle, new URL(upstream.upstreamUrl).pathname)
   }
 
   try {
