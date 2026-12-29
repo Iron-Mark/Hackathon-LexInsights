@@ -9,6 +9,11 @@ updates:
       timezone: "Asia/Manila"
     open-pull-requests-limit: 5
     versioning-strategy: "increase-if-necessary"
+    groups:
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
 
   - package-ecosystem: "github-actions"
     directory: "/"
@@ -18,3 +23,8 @@ updates:
       time: "09:00"
       timezone: "Asia/Manila"
     open-pull-requests-limit: 3
+    groups:
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
